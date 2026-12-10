@@ -1,0 +1,19 @@
+# .github/workflows/agent-regression.yml
+# Replays recorded agent runs on every PR and fails if behaviour changes.
+name: Agent regression
+
+on: [pull_request]
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e . "echotrace @ git+https://github.com/Crynge/echotrace"
+      # Cassettes in tests/traces are replayed: no API keys, no cost, deterministic.
+      - run: pytest tests/agents -q
+      # Behaviour rules over any traces the tests wrote.
+      - run: echotrace check --config echotrace.toml --dir tests/traces

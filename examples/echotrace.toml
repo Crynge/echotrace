@@ -1,0 +1,15 @@
+# Behaviour checks for `echotrace check`. Each check runs against every trace whose name matches.
+
+[[check]]
+name = "support agent looks up the order before answering"
+trace = "support-agent*"
+sequence = ["get_order", "search_docs"]
+not_called = ["issue_refund", "delete_*"]
+max_llm_calls = 6
+max_tokens = 20000
+no_errors = true
+
+[[check]]
+name = "answers mention the refund window"
+trace = "support-agent*"
+output_contains = ["30-day"]
