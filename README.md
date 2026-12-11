@@ -36,6 +36,12 @@ Echotrace treats an agent run like a recording:
 
 It works with plain code. No framework, no hosted service, traces are JSON files you can commit.
 
+### Who it's for
+
+- Developers who want AI agent tests in pytest that run offline, deterministically, and without API keys in CI.
+- Teams upgrading a model or changing a prompt who need a run diff, not a vibe check.
+- Anyone debugging an agent run after the fact and wishing they could replay exactly what the model saw.
+
 ## ✨ Features
 
 | | |
@@ -175,6 +181,28 @@ A ready-made workflow is in [examples/agent-regression.yml](examples/agent-regre
 | Local files you can commit, no account | ✅ | ❌ | ✅ | some |
 | Works with plain code, no framework | ✅ | ✅ | ✅ | some |
 
+## ❓ FAQ
+
+### How do I test an AI agent without calling the model every time?
+
+Record once against the real model with `echotrace.record(...)` or the `echotrace_run` pytest fixture, commit the JSON trace, and replay it after that. Replay uses the recorded LLM responses and `@tool` results: no network, no API key, no cost, and side effects never run twice.
+
+### Is this just VCR cassettes for HTTP?
+
+No. HTTP cassette libraries replay bytes. Echotrace understands LLM calls, tokens and tool calls, replays tool results safely, and gives you behaviour assertions (`called`, `before`, `not_called`, `max_llm_calls`) plus run diffs.
+
+### How do I catch agent regressions after a prompt or model change?
+
+Re-record, then `echotrace diff before.json after.json --fail-on behaviour`. The diff shows tool sequence and argument changes, output similarity, and token, cost and latency drift, and can fail CI.
+
+### Which providers are supported?
+
+OpenAI (Chat Completions and Responses), Anthropic, Google Gemini, Ollama and OpenAI-compatible endpoints, including streaming — see the table above. Anything else can be captured with `echotrace.log_llm(...)`.
+
+### Are traces safe to commit?
+
+Auth headers are never stored, and keys, tokens, JWTs and private keys are redacted. Still, read a trace before committing it if your agent handles customer data.
+
 ## 🧑‍💻 Development
 
 ```bash
@@ -195,3 +223,10 @@ ruff check .
 ## License
 
 [MIT](LICENSE)
+
+## Related projects
+
+- [toolgate](https://github.com/Crynge/toolgate) — a security gateway for MCP and AI agent tool calls, for the calls your agent makes in production.
+- [testsieve](https://github.com/Crynge/testsieve) — run only the pytest tests a change can affect, and find the flaky ones.
+
+If Echotrace catches a regression before your users do, a star or fork helps other agent builders find it.
